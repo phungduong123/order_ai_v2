@@ -1,0 +1,10 @@
+# Môi trường ảo
+venv/
+__pycache__/
+*.pyc
+
+# Biến môi trường chứa API Key
+.env
+
+# File Cơ sở dữ liệu SQLite local
+*.db
