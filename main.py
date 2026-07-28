@@ -28,7 +28,7 @@ def chat_endpoint(
     db: Session = Depends(database.get_db)
 ):
     try:
-        # --- 7.1. LẤY LỊCH SỬ CHAT TỪ DATABASE ---
+        # --- 1.LẤY LỊCH SỬ CHAT TỪ DATABASE ---
         history = (
             db.query(database.Conversation)
             .filter(database.Conversation.session_id == payload.session_id)
@@ -36,13 +36,13 @@ def chat_endpoint(
             .all()
         )
 
-        # --- 7.2. GỌI GEMINI AI XỬ LÝ (KÈM LỊCH SỬ) ---
+        # --- 2.GỌI GEMINI AI XỬ LÝ (KÈM LỊCH SỬ) ---
         ai_result = ai_services.process_chat_with_ai(
             current_message=payload.message,
             history=history
         )
 
-        # --- 7.3. LƯU TIN NHẮN MỚI CỦA KHÁCH VÀO DATABASE ---
+        # --- 3.LƯU TIN NHẮN MỚI CỦA KHÁCH VÀO DATABASE ---
         user_msg = database.Conversation(
             session_id=payload.session_id,
             role="user",
@@ -50,7 +50,7 @@ def chat_endpoint(
         )
         db.add(user_msg)
 
-        # --- 7.4. LƯU CÂU PHẢN HỒI CỦA AI VÀO DATABASE ---
+        # --- 4.LƯU CÂU PHẢN HỒI CỦA AI VÀO DATABASE ---
         ai_msg = database.Conversation(
             session_id=payload.session_id,
             role="model",
@@ -58,7 +58,7 @@ def chat_endpoint(
         )
         db.add(ai_msg)
 
-        # --- 7.5. NẾU BÓC TÁCH ĐƯỢC ĐƠN HÀNG -> LƯU VÀO BẢNG ORDERS ---
+        # --- 5.NẾU BÓC TÁCH ĐƯỢC ĐƠN HÀNG -> LƯU VÀO BẢNG ORDERS ---
         if ai_result.is_order_related and ai_result.extracted_items:
             for item in ai_result.extracted_items:
                 new_order = database.Order(
@@ -72,7 +72,7 @@ def chat_endpoint(
         # Lưu tất cả thay đổi vào Database thành một giao dịch (Transaction)
         db.commit()
 
-        # --- 7.6. TRẢ KẾT QUẢ VỀ CHO KHÁCH HÀNG ---
+        # --- 6. TRẢ KẾT QUẢ VỀ CHO KHÁCH HÀNG ---
         return schemas.ChatResponse(
             session_id=payload.session_id,
             reply=ai_result.reply_to_user,
